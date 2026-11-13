@@ -37,12 +37,15 @@ export default function CollectionsPage() {
         <div data-stagger className="grid gap-px bg-dirty/10 md:grid-cols-2">
           {categories.map((c, i) => {
             const items = products.filter((p) => p.category === c.name);
+            // OtakuWear ведёт в отдельный магазин и подсвечивается
+            // золотом/оранжевым палитры бренда вместо лайма.
+            const ow = c.name === "OTAKUWEAR";
             return (
               <Link
                 key={c.name}
-                href={`/shop?category=${encodeURIComponent(c.name)}`}
+                href={ow ? "/otakuwear" : `/shop?category=${encodeURIComponent(c.name)}`}
                 data-stagger-item
-                className="group relative block overflow-hidden bg-void"
+                className={`group relative block overflow-hidden bg-void ${ow ? "ow-theme" : ""}`}
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

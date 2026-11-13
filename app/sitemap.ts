@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/shop/",
+    "/otakuwear/",
     "/collections/",
     "/about/",
     "/delivery/",

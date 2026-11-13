@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
@@ -136,7 +137,10 @@ function Catalog() {
                 <button
                   key={c}
                   onClick={() => setCat(c)}
+                  // Чип OTAKUWEAR — в палитре бренда (оранжевый вместо лайма).
                   className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
+                    c === "OTAKUWEAR" ? "ow-theme" : ""
+                  } ${
                     cat === c
                       ? "border-lime bg-lime text-void"
                       : "border-dirty/20 text-dirty hover:border-lime hover:text-lime"
@@ -213,6 +217,16 @@ function Catalog() {
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-concrete">
             НАЙДЕНО: {list.length} / ВСЕГО: {products.length}
           </p>
+
+          {/* OtakuWear — отдельный подраздел-магазин со своей палитрой. */}
+          {cat === "OTAKUWEAR" && (
+            <Link
+              href="/otakuwear"
+              className="mt-3 inline-block ow-theme border border-ow-ember px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ow-ember transition-colors hover:bg-ow-ember hover:text-void"
+            >
+              ОТКРЫТЬ МАГАЗИН OTAKUWEAR →
+            </Link>
+          )}
         </div>
 
         {/* сетка товаров */}

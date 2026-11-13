@@ -11,6 +11,7 @@ import { popBodyLock, pushBodyLock } from "@/lib/body-lock";
 const LINKS = [
   { href: "/shop", label: "МАГАЗИН", match: (p: string, q: string) => p === "/shop" && q !== "new=1" },
   { href: "/shop?new=1", label: "НОВЫЙ ДРОП", match: (p: string, q: string) => p === "/shop" && q === "new=1" },
+  { href: "/otakuwear", label: "OTAKUWEAR", match: (p: string) => p === "/otakuwear" },
   { href: "/collections", label: "КОЛЛЕКЦИИ", match: (p: string) => p === "/collections" },
   { href: "/about", label: "О НАС", match: (p: string) => p === "/about" },
 ];

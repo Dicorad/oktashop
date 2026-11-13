@@ -112,35 +112,44 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-px px-5 py-10 md:grid-cols-2 md:px-8">
-          {categories.map((c, i) => (
-            <Link
-              key={c.name}
-              href={`/shop?category=${encodeURIComponent(c.name)}`}
-              data-reveal="mask"
-              className={`group relative block overflow-hidden ${
-                i % 2 === 1 ? "md:mt-16" : ""
-              }`}
-            >
-              <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/11]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={c.image}
-                  alt={c.label}
-                  loading="lazy"
-                  className="h-full w-full object-cover grayscale transition-all duration-[1.2s] ease-out group-hover:scale-105 group-hover:grayscale-0"
-                />
-                <div className="absolute inset-0 bg-void/45 transition-colors duration-500 group-hover:bg-void/20" />
-                <div className="absolute inset-0 flex items-center justify-between px-6 md:px-10">
-                  <h3 className="font-anton text-[10vw] leading-none tracking-tight transition-colors group-hover:text-lime md:text-[4.5vw]">
-                    {c.label}
-                  </h3>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-dirty/40 transition-all duration-500 group-hover:border-lime group-hover:bg-lime group-hover:text-void md:h-14 md:w-14">
-                    <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" size={20} />
-                  </span>
+          {categories.map((c, i) => {
+            // OtakuWear — отдельный подраздел-магазин со своей палитрой
+            // (плитка в .ow-theme: ховер оранжевый/золотой, лайма нет).
+            const ow = c.name === "OTAKUWEAR";
+            return (
+              <Link
+                key={c.name}
+                href={ow ? "/otakuwear" : `/shop?category=${encodeURIComponent(c.name)}`}
+                data-reveal="mask"
+                className={`group relative block overflow-hidden ${ow ? "ow-theme" : ""} ${
+                  i % 2 === 1 ? "md:mt-16" : ""
+                }`}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/11]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={c.image}
+                    alt={c.label}
+                    loading="lazy"
+                    className="h-full w-full object-cover grayscale transition-all duration-[1.2s] ease-out group-hover:scale-105 group-hover:grayscale-0"
+                  />
+                  <div className="absolute inset-0 bg-void/45 transition-colors duration-500 group-hover:bg-void/20" />
+                  <div className="absolute inset-0 flex items-center justify-between px-6 md:px-10">
+                    <h3
+                      className={`font-anton text-[10vw] leading-none tracking-tight transition-colors md:text-[4.5vw] ${
+                        ow ? "text-ow-gold group-hover:text-lime" : "group-hover:text-lime"
+                      }`}
+                    >
+                      {c.label}
+                    </h3>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-dirty/40 transition-all duration-500 group-hover:border-lime group-hover:bg-lime group-hover:text-void md:h-14 md:w-14">
+                      <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" size={20} />
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </section>
 

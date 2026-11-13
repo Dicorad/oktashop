@@ -18,6 +18,9 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [quick, setQuick] = useState<Product | null>(null);
 
   const related = getRelated(product, 4);
+  // Товар OtakuWear: вся страница в .ow-theme — *-lime утилиты дают
+  // оранжевый акцент палитры бренда, заголовок — золото с промо-фото.
+  const ow = product.category === "OTAKUWEAR";
 
   const onAdd = () => {
     add(product, size, qty);
@@ -27,14 +30,17 @@ export default function ProductDetail({ product }: { product: Product }) {
 
   return (
     <>
-      <div className="mx-auto max-w-[1600px] px-5 pt-28 md:px-8 md:pt-36">
+      <div className={`mx-auto max-w-[1600px] px-5 pt-28 md:px-8 md:pt-36 ${ow ? "ow-theme" : ""}`}>
         {/* хлебные крошки */}
         <nav aria-label="Хлебные крошки" className="mb-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-concrete">
           <Link href="/" className="hover:text-lime">ГЛАВНАЯ</Link>
           <ChevronRight size={12} />
           <Link href="/shop" className="hover:text-lime">МАГАЗИН</Link>
           <ChevronRight size={12} />
-          <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="hover:text-lime">
+          <Link
+            href={ow ? "/otakuwear" : `/shop?category=${encodeURIComponent(product.category)}`}
+            className="hover:text-lime"
+          >
             {catLabel(product.category)}
           </Link>
           <ChevronRight size={12} />
@@ -83,7 +89,11 @@ export default function ProductDetail({ product }: { product: Product }) {
             <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-lime">
               {catLabel(product.category)} / {product.sku}
             </p>
-            <h1 className="mt-3 font-anton text-5xl leading-[0.9] tracking-tight md:text-7xl">
+            <h1
+              className={`mt-3 font-anton text-5xl leading-[0.9] tracking-tight md:text-7xl ${
+                ow ? "text-ow-gold" : ""
+              }`}
+            >
               {product.name}
             </h1>
 
@@ -184,7 +194,10 @@ export default function ProductDetail({ product }: { product: Product }) {
               <h2 className="font-anton text-4xl tracking-tight md:text-6xl">
                 ВАМ ТОЖЕ ПОНРАВИТСЯ
               </h2>
-              <Link href="/shop" className="font-mono text-[10px] uppercase tracking-[0.3em] text-lime hover:underline">
+              <Link
+                href={ow ? "/otakuwear" : "/shop"}
+                className="font-mono text-[10px] uppercase tracking-[0.3em] text-lime hover:underline"
+              >
                 Смотреть все →
               </Link>
             </div>

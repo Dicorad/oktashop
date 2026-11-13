@@ -21,6 +21,10 @@ export default function ProductCard({
   const [added, setAdded] = useState(false);
   const t = light ? "text-void" : "text-dirty";
   const sub = light ? "text-void/55" : "text-concrete";
+  // Товар OtakuWear: карточка получает .ow-theme — все *-lime утилиты внутри
+  // становятся оранжевым палитры бренда (лайма в разделе нет), заголовок
+  // при наведении подсвечивается золотом с промо-фото.
+  const ow = product.category === "OTAKUWEAR";
 
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -30,7 +34,7 @@ export default function ProductCard({
   };
 
   return (
-    <div data-stagger-item className="group relative">
+    <div data-stagger-item className={`group relative ${ow ? "ow-theme" : ""}`}>
       <div className="relative aspect-[3/4] overflow-hidden bg-asphalt">
         {/* основное фото */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,7 +110,11 @@ export default function ProductCard({
           <Link href={`/product/${product.slug}`}>
             <h3
               className={`text-sm font-medium uppercase tracking-wide transition-colors ${
-                light ? "group-hover:text-void/60" : "group-hover:text-lime"
+                light
+                  ? "group-hover:text-void/60"
+                  : ow
+                    ? "group-hover:text-ow-gold"
+                    : "group-hover:text-lime"
               }`}
             >
               {product.name}

@@ -11,7 +11,12 @@ const config: Config = {
       colors: {
         void: "#0A0A0A",
         dirty: "#F2F0E9",
-        lime: "#B6FF00",
+        // var(--lime): на уровне :root это кислотный лайм #B6FF00, а внутри
+        // контекста .ow-theme (раздел OTAKUWEAR) переменная переопределяется
+        // на оранжевый акцент бренда #D9571F — лайм в разделе не появляется.
+        lime: "var(--lime)",
+        // Прямые цвета палитры OtakuWear с промо-фото (не завязаны на скоуп).
+        ow: { gold: "#C9A46B", ember: "#D9571F" },
         concrete: "#777777",
         asphalt: "#191919",
         blood: "#D62929",

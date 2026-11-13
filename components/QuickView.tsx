@@ -48,7 +48,10 @@ export default function QuickView({
     <AnimatePresence>
       {product && (
         <motion.div
-          className="fixed inset-0 z-[9600] flex items-center justify-center p-4 md:p-8"
+          // Товар OtakuWear — модалка в палитре бренда (оранжевый вместо лайма).
+          className={`fixed inset-0 z-[9600] flex items-center justify-center p-4 md:p-8 ${
+            product.category === "OTAKUWEAR" ? "ow-theme" : ""
+          }`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
