@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 
 /** Магнитная кнопка (только десктоп). */
@@ -50,6 +51,25 @@ export default function MagneticButton({
     };
   }, [strength]);
 
+  const cls = `inline-flex items-center gap-3 transition-colors ${className}`;
+
+  // Внутренние ссылки обязаны идти через next/link: только он добавляет
+  // basePath GitHub Pages (/oktashop). «Сырой» <a href="/shop"> вёл на
+  // https://x8haker.github.io/shop и отдавал 404.
+  if (as === "a" && href && href.startsWith("/")) {
+    return (
+      <Link
+        // @ts-expect-error — ref для button|a
+        ref={ref}
+        href={href}
+        onClick={onClick}
+        className={cls}
+      >
+        {children}
+      </Link>
+    );
+  }
+
   const Tag = as as "button";
   return (
     <Tag
@@ -58,7 +78,7 @@ export default function MagneticButton({
       type={type}
       href={href}
       onClick={onClick}
-      className={`inline-flex items-center gap-3 transition-colors ${className}`}
+      className={cls}
     >
       {children}
     </Tag>
