@@ -34,3 +34,6 @@ next-env.d.ts
 # исходные материалы фотокаталога — не публикуем в репозиторий
 OKTASHOP_*
 *.zip
+
+# генерируется при сборке (scripts/catalog-stats.js)
+/public/catalog-stats.json

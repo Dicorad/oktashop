@@ -24,12 +24,13 @@
 
 **Workers & Pages → `oktashop-order` → Settings → Variables and Secrets → Add**.
 
-Добавь три переменные:
+Добавь четыре переменные:
 
 | Имя | Тип | Значение |
 |---|---|---|
 | `TG_BOT_TOKEN` | Secret | токен бота «Тли» — открой `C:\Users\user\Desktop\parser\somon-deal-hunter\.env`, строка `TELEGRAM_BOT_TOKEN` (без кавычек) |
 | `TG_CHAT_ID` | Secret | `8009176946` (тот же `.env`, строка `TELEGRAM_CHAT_ID`) |
+| `ADMIN_KEY` | Secret | любая длинная случайная строка — ключ для чтения заказов в админке `/admin` (сгенерируй сам, например 32 символа) |
 | `ALLOWED_ORIGIN` | Text | `https://x8haker.github.io` |
 
 > Токен и chat_id живут только в секретах Worker — в код сайта они не попадают.
@@ -64,3 +65,38 @@ Invoke-RestMethod -Method Post -Uri "https://oktashop-order.<имя>.workers.dev
 
 Пока `workerUrl` пуст — работает запасной режим (текст заказа на экране + кнопка
 копирования), сайт полностью функционален.
+
+## 7. Хранилище заказов (KV) для админки
+
+Чтобы заказы копились и их можно было смотреть в админке `/admin`, привяжи
+KV-namespace к Worker:
+
+1. **Workers & Pages → KV → Create a namespace** → имя `orders` → **Add**.
+2. Вернись к воркеру `oktashop-order` → **Settings → Bindings → Add binding**:
+   - тип: **KV Namespace**
+   - **Binding name**: `ORDERS` (именно так, иначе Worker его не увидит)
+   - namespace: `orders`
+3. **Deploy**.
+4. Проверь: `curl -H "X-Admin-Key: <ADMIN_KEY>" https://<имя>.workers.dev/orders`
+   → `{"ok":true,"orders":[...]}`.
+
+Заказы хранятся 90 дней (TTL), после — удаляются автоматически.
+Если KV не привязан, сайт продолжает слать заказы в Telegram как раньше,
+а админка покажет подсказку про настройку.
+
+## 8. Админка /admin
+
+- Адрес: `https://x8haker.github.io/oktashop/admin/` (в меню и sitemap не
+  выводится, от поисковиков скрыт через `noindex`).
+- Пароль: `oktashop-admin` — сменить в `lib/admin.ts` (константа
+  `ADMIN_PASSWORD`) и запушить.
+- **GitHub-токен** (для изменения товаров): GitHub → Settings → Developer
+  settings → **Personal access tokens → Fine-grained tokens → Generate new**:
+  - Repository access: `Only select repositories` → `x8haker/oktashop`
+  - Permissions → **Contents: Read and write** (это позволяет коммитить)
+  - срок действия — по желанию (рекомендую 90 дней)
+- **Worker URL + ADMIN_KEY** — из разделов 6 и 7 выше: нужны для вкладки
+  «Заказы».
+
+Все ключи хранятся только в localStorage вашего браузера — в сайт и в
+репозиторий они не попадают.

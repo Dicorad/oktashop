@@ -1,4 +1,5 @@
-// Cloudflare Worker: приём заказов с сайта и отправка уведомления в Telegram.
+// Cloudflare Worker: приём заказов с сайта, уведомление в Telegram
+// и хранение копий заказов в KV (для админки /admin).
 //
 // Деплой (через панель cloudflare.com):
 //   1. Workers & Pages → Create → Hello World → Deploy.
@@ -6,20 +7,28 @@
 //   3. Settings → Variables → Add:
 //        TG_BOT_TOKEN   (Secret)   — токен от @BotFather
 //        TG_CHAT_ID     (Secret)   — твой chat_id в Telegram
-//      (необязательно) ALLOWED_ORIGIN (text) — https://x8haker.github.io
-//   4. Settings → Domains & Routes → Add route или оставить *.workers.dev.
+//        ADMIN_KEY      (Secret)   — ключ для чтения заказов в админке
+//        ALLOWED_ORIGIN (text)     — https://x8haker.github.io   (необязательно)
+//   4. Хранилище заказов (KV) — см. worker/DEPLOY.md, раздел «Хранилище заказов»:
+//      Workers → KV → Create namespace "orders" → привязать к Worker
+//      (Binding name: ORDERS).
+//   5. Settings → Domains & Routes → Add route или оставить *.workers.dev.
 //
 // Сайт обращается:
 //   POST https://<worker>.workers.dev/order   — новый заказ
 //     body: { name, phone, city, details, items: [...], subtotal }
-//   POST https://<worker>.workers.dev/order   — регистрация покупателя
 //     body: { type: "register", name, phone, email }
+//   GET  https://<worker>.workers.dev/orders  — список заказов для админки
+//     header: X-Admin-Key: <ADMIN_KEY>
 
 const CORS = {
   "Access-Control-Allow-Origin": "*", // при желании сузить до ALLOWED_ORIGIN
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
 };
+
+// Срок хранения заказа в KV — 90 дней.
+const ORDER_TTL = 90 * 24 * 60 * 60;
 
 export default {
   async fetch(request, env) {
@@ -28,6 +37,11 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/orders") {
+      return listOrders(env, request);
+    }
+
     if (request.method !== "POST" || url.pathname !== "/order") {
       return json({ ok: false, error: "not found" }, 404);
     }
@@ -84,9 +98,67 @@ export default {
       return json({ ok: false, error: "telegram" }, 502);
     }
 
+    // Копия заказа в KV — для статистики в админке /admin.
+    // Ошибка хранилища не должна ломать заказ: он уже ушёл в Telegram.
+    if (env.ORDERS) {
+      try {
+        const ts = new Date().toISOString();
+        const id = `${ts}-${Math.random().toString(36).slice(2, 8)}`;
+        const record = isRegister
+          ? { id, ts, type: "register", name, phone, email }
+          : {
+              id,
+              ts,
+              type: "order",
+              name,
+              phone,
+              city,
+              details: String(data.details || "").trim().slice(0, 300),
+              items: (Array.isArray(data.items) ? data.items : []).slice(0, 30).map((i) => ({
+                name: String(i.name || "").slice(0, 120),
+                size: String(i.size || ""),
+                qty: Number(i.qty) || 1,
+                price: Number(i.price) || 0,
+              })),
+              subtotal: Number(data.subtotal) || 0,
+            };
+        await env.ORDERS.put(`order:${ts}:${id}`, JSON.stringify(record), {
+          expirationTtl: ORDER_TTL,
+        });
+      } catch (e) {
+        console.error("kv write error", e);
+      }
+    }
+
     return json({ ok: true });
   },
 };
+
+// Список заказов для админки: заголовок X-Admin-Key должен совпасть с ADMIN_KEY.
+async function listOrders(env, request) {
+  if (!env.ADMIN_KEY) {
+    return json({ ok: false, error: "admin-key-not-set" }, 503);
+  }
+  const key = request.headers.get("X-Admin-Key") || "";
+  if (key !== env.ADMIN_KEY) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  if (!env.ORDERS) {
+    return json({ ok: false, error: "kv-not-configured" }, 503);
+  }
+
+  try {
+    const listed = await env.ORDERS.list({ prefix: "order:", limit: 500 });
+    const values = await Promise.all(
+      listed.keys.map((k) => env.ORDERS.get(k.name, "json"))
+    );
+    const orders = values.filter(Boolean).sort((a, b) => (a.ts < b.ts ? 1 : -1));
+    return json({ ok: true, orders, truncated: !!listed.list_complete === false });
+  } catch (e) {
+    console.error("kv list error", e);
+    return json({ ok: false, error: "kv-error" }, 500);
+  }
+}
 
 // Уведомление о новой регистрации покупателя.
 function buildRegisterMessage(name, phone, email) {
