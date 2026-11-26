@@ -51,22 +51,28 @@ export const metadata: Metadata = {
   // metadataBase — только origin: абсолютные пути ниже содержат basePath сами.
   metadataBase: new URL("https://x8haker.github.io"),
   title: {
-    default: "OKTASHOP® — NOT MADE TO FIT IN.",
+    // Кириллический «окташоп» в title — чтобы сайт находился и по русскому
+    // написанию бренда, а не только по латинскому OKTASHOP.
+    default: "OKTASHOP (окташоп) — NOT MADE TO FIT IN. | Стритвир из Душанбе",
     template: "%s — OKTASHOP®",
   },
   description:
-    "OKTASHOP® — независимый магазин стритвира из Душанбе. Худи, багги-джинсы, куртки и аксессуары. Уличная культура, стиль 90-х и скейт-культура.",
+    "Окташоп (OKTASHOP®) — независимый магазин стритвира из Душанбе: худи, багги-джинсы, куртки и аксессуары. NOT MADE TO FIT IN. Уличная культура, стиль 90-х и скейт-культура.",
   keywords: [
+    "окташоп",
+    "окташоп душанбе",
+    "oktashop",
     "streetwear Dushanbe",
-    "OKTASHOP",
     "худи Душанбе",
     "baggy jeans",
     "одежда Таджикистан",
+    "стритвир Таджикистан",
+    "уличная одежда Душанбе",
   ],
   openGraph: {
-    title: "OKTASHOP® — NOT MADE TO FIT IN.",
+    title: "OKTASHOP (окташоп) — NOT MADE TO FIT IN.",
     description:
-      "Независимый магазин стритвира. Дроп 001 — худи, багги джинсы, куртки и аксессуары.",
+      "Независимый магазин стритвира из Душанбе. Дроп 001 — худи, багги джинсы, куртки и аксессуары.",
     type: "website",
     locale: "ru_RU",
     siteName: "OKTASHOP®",
@@ -75,7 +81,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "OKTASHOP®",
+    title: "OKTASHOP® (окташоп)",
     description: "NOT MADE TO FIT IN. Независимый магазин стритвира из Душанбе.",
     images: [asset("/lookbook/01.jpg")],
   },
@@ -83,6 +89,29 @@ export const metadata: Metadata = {
   // (/about и др. объявляли бы canonical на главную). Свой — в каждой странице.
   icons: { icon: `${BASE_PATH}/icon.svg`, shortcut: `${BASE_PATH}/favicon.ico` },
   robots: { index: true, follow: true },
+};
+
+// Структурированные данные организации: поисковики и нейросети берут именно
+// их как каноническое определение бренда (name + alternateName «окташоп» + slogan).
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: "OKTASHOP",
+  alternateName: ["окташоп", "ОКТАШОП", "OKTASHOP®"],
+  slogan: "NOT MADE TO FIT IN.",
+  description:
+    "OKTASHOP (окташоп) — независимый магазин стритвира из Душанбе, Таджикистан. NOT MADE TO FIT IN. — независимая уличная культура: худи, багги-джинсы, куртки, комплекты, обувь и аксессуары.",
+  url: "https://x8haker.github.io/oktashop/",
+  image: asset("/lookbook/01.jpg"),
+  telephone: "+992872118008",
+  priceRange: "190–1290 TJS",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Душанбе",
+    addressCountry: "TJ",
+  },
+  areaServed: "Таджикистан",
+  sameAs: ["https://instagram.com/oktash0p"],
 };
 
 export default function RootLayout({
@@ -99,6 +128,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `document.documentElement.classList.add("js");`,
           }}
+        />
+        {/* Микроразметка организации — каноническое определение бренда для
+            поисковиков и нейросетей (имя, кириллическое «окташоп», слоган). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
       </head>
       <body

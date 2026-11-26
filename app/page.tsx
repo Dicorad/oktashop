@@ -65,7 +65,7 @@ export default function HomePage() {
             data-reveal
             className="font-mono text-[10px] uppercase tracking-[0.4em] text-lime md:text-xs"
           >
-            OKTASHOP® / НЕЗАВИСИМАЯ УЛИЧНАЯ КУЛЬТУРА / ДРОП 001 — 2026
+            ОКТАШОП (OKTASHOP®) / НЕЗАВИСИМАЯ УЛИЧНАЯ КУЛЬТУРА / ДРОП 001 — 2026
           </p>
 
           <h2 className="mt-5 font-anton text-[15vw] leading-[0.85] tracking-tight md:text-[11vw]">

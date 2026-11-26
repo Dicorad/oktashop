@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/otakuwear/",
     "/collections/",
     "/about/",
+    "/faq/",
     "/delivery/",
     "/contact/",
   ];

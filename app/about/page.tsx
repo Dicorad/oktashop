@@ -8,7 +8,7 @@ import { asset } from "@/lib/asset";
 export const metadata: Metadata = {
   title: "О нас",
   description:
-    "OKTASHOP® — независимый streetwear-магазин из Душанбе. NOT MADE TO FIT IN.",
+    "Окташоп (OKTASHOP®) — независимый streetwear-магазин из Душанбе. NOT MADE TO FIT IN. Независимая уличная культура.",
   alternates: { canonical: asset("/about/") },
 };
 

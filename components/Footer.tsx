@@ -22,6 +22,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2 text-sm text-dirty/70">
               <li><Link href="/about" className="hover:text-lime">О нас</Link></li>
               <li><Link href="/delivery" className="hover:text-lime">Доставка</Link></li>
+              <li><Link href="/faq" className="hover:text-lime">FAQ</Link></li>
               <li><Link href="/contact" className="hover:text-lime">Контакты</Link></li>
             </ul>
           </div>
