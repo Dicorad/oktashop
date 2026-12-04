@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "prebuild": "node scripts/catalog-stats.js",
+    "dev": "node scripts/llms.js && next dev",
+    "prebuild": "node scripts/catalog-stats.js && node scripts/llms.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

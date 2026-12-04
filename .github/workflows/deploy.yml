@@ -1,6 +1,13 @@
 # Сборка Next.js (статический экспорт) и публикация на GitHub Pages.
 # После первого пуши: Settings → Pages → Source: GitHub Actions (настраивается один раз),
 # workflow сам развернёт сайт по адресу https://<user>.github.io/oktashop/
+#
+# ЗЕРКАЛО СТАРОГО ДОМЕНА: этот workflow сохранён для совместимости с
+# GitHub Pages. Основной прод — Cloudflare Pages на oktashop.store
+# (сборка идёт самим Cloudflare, см. CLOUDFLARE_PAGES.md).
+# Здесь задаётся NEXT_PUBLIC_BASE_PATH=/oktashop, а в Cloudflare Pages —
+# NEXT_PUBLIC_SITE_URL=https://oktashop.store (без basePath). Код разделяет их
+# через lib/asset.ts (SITE_URL / asset / BASE_PATH).
 name: Deploy to GitHub Pages
 
 on:

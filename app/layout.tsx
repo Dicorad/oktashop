@@ -4,7 +4,7 @@ import { Roboto_Condensed, Manrope, Oswald, JetBrains_Mono } from "next/font/goo
 import "./globals.css";
 
 import { CartProvider } from "@/lib/cart";
-import { BASE_PATH, asset } from "@/lib/asset";
+import { BASE_PATH, asset, SITE_URL } from "@/lib/asset";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollEffects from "@/components/ScrollEffects";
 import Cursor from "@/components/Cursor";
@@ -46,10 +46,12 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  // Реальный адрес деплоя (GitHub Pages). Раньше здесь был несуществующий
-  // oktashop.tj — все OG/canonical-URL уходили в никуда.
-  // metadataBase — только origin: абсолютные пути ниже содержат basePath сами.
-  metadataBase: new URL("https://x8haker.github.io"),
+  // Адрес деплоя берётся из SITE_URL (lib/asset.ts):
+  //   GitHub Pages  → https://x8haker.github.io/oktashop (NEXT_PUBLIC_BASE_PATH)
+  //   Cloudflare Pages на домене oktashop.store → NEXT_PUBLIC_SITE_URL
+  // Раньше здесь был несуществующий oktashop.tj — все OG/canonical-URL
+  // уходили в никуда.
+  metadataBase: new URL(SITE_URL),
   title: {
     // Кириллический «окташоп» в title — чтобы сайт находился и по русскому
     // написанию бренда, а не только по латинскому OKTASHOP.
@@ -101,7 +103,7 @@ const orgJsonLd = {
   slogan: "NOT MADE TO FIT IN.",
   description:
     "OKTASHOP (окташоп) — независимый магазин стритвира из Душанбе, Таджикистан. NOT MADE TO FIT IN. — независимая уличная культура: худи, багги-джинсы, куртки, комплекты, обувь и аксессуары.",
-  url: "https://x8haker.github.io/oktashop/",
+  url: `${SITE_URL}/`,
   image: asset("/lookbook/01.jpg"),
   telephone: "+992872118008",
   priceRange: "190–1290 TJS",

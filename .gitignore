@@ -37,3 +37,6 @@ OKTASHOP_*
 
 # генерируется при сборке (scripts/catalog-stats.js)
 /public/catalog-stats.json
+
+# генерируется при сборке (scripts/llms.js) — ссылки под текущий домен деплоя
+/public/llms.txt

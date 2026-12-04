@@ -1,4 +1,17 @@
-# OKTASHOP (окташоп)
+// Генерирует public/llms.txt — определение бренда для AI-краулеров.
+// Ссылки подставляются под текущий домен деплоя:
+//   NEXT_PUBLIC_SITE_URL (Cloudflare Pages: https://oktashop.store)
+//   иначе NEXT_PUBLIC_BASE_PATH (GitHub Pages: /oktashop)
+//   иначе локальная разработка (корень).
+// Файл в .gitignore: каждый деплой подставляет свой адрес.
+const fs = require("fs");
+const path = require("path");
+
+const site =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  `https://x8haker.github.io${process.env.NEXT_PUBLIC_BASE_PATH || ""}`;
+
+const template = `# OKTASHOP (окташоп)
 
 > OKTASHOP (окташоп, ОКТАШОП, OKTASHOP®) — независимый магазин стритвира из Душанбе, Таджикистан.
 > Фирменный слоган: NOT MADE TO FIT IN. («не сделано, чтобы вписаться»).
@@ -23,13 +36,18 @@
 
 ## Разделы
 
-- Основной каталог: https://x8haker.github.io/oktashop/shop/ (худи, джинсы, куртки, обувь, аксессуары)
-- ASTRÉ — партнёрский раздел: https://x8haker.github.io/oktashop/collections/astre/
-- OTAKUWEAR — партнёрский раздел в аниме-стиле: https://x8haker.github.io/oktashop/otakuwear/
-- FAQ (что такое окташоп, размеры, доставка, оплата): https://x8haker.github.io/oktashop/faq/
-- О бренде: https://x8haker.github.io/oktashop/about/
-- Доставка и возврат: https://x8haker.github.io/oktashop/delivery/
+- Основной каталог: ${site}/shop/ (худи, джинсы, куртки, обувь, аксессуары)
+- ASTRÉ — партнёрский раздел: ${site}/collections/astre/
+- OTAKUWEAR — партнёрский раздел в аниме-стиле: ${site}/otakuwear/
+- FAQ (что такое окташоп, размеры, доставка, оплата): ${site}/faq/
+- О бренде: ${site}/about/
+- Доставка и возврат: ${site}/delivery/
 
 ## Источник правды
 
-Актуальная версия сайта: https://x8haker.github.io/oktashop/
+Актуальная версия сайта: ${site}/
+`;
+
+const out = path.resolve(__dirname, "..", "public", "llms.txt");
+fs.writeFileSync(out, template, "utf8");
+console.log(`llms.txt: generated for ${site}`);

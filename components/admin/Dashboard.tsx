@@ -155,7 +155,7 @@ export default function Dashboard({ session }: { session: Session }) {
           РЕПОЗИТОРИЙ
         </a>
         <a
-          href="/oktashop/"
+          href={asset("/")}
           className="border border-dirty/20 px-4 py-3 font-mono text-[11px] tracking-[0.15em] hover:border-lime hover:text-lime"
         >
           ОТКРЫТЬ САЙТ
