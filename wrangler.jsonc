@@ -1,0 +1,19 @@
+{
+  // Конфигурация Cloudflare Workers для сайта OKTASHOP (статические ассеты).
+  // Деплой: npx wrangler deploy (см. CLOUDFLARE.md).
+  // Воркер-скрипт НЕ нужен: сайт — чистая статика из out/ (output: export).
+  // Заказы обрабатывает отдельный воркер oktashop-order — его этот файл не трогает.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oktashop",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    // out/ — результат `npm run build` (next build с output: export).
+    "directory": "./out",
+    // Режим GitHub Pages: маршруты вида /faq/ (trailingSlash: true).
+    // auto-trailing-slash: /faq → 301 на /faq/, /faq/ отдаёт out/faq/index.html.
+    "html_handling": "auto-trailing-slash",
+    // Свои страницы 404: отдавать out/404.html с настоящим статусом 404,
+    // а не голый ответ платформы.
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,13 @@
+# Заголовки для Cloudflare Workers Static Assets (файл читается платформой).
+# На GitHub Pages этот файл игнорируется — зеркало не затрагивается.
+
+# Хешированные ассеты Next.js не меняются — кэшируем навсегда.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Фото каталога и лукбука: длинный кэш (файлы не меняются без новой сборки).
+/products/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/lookbook/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

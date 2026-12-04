@@ -12,7 +12,8 @@
 
 - Next.js 15 (App Router) + React 19 + TypeScript
 - Tailwind CSS, GSAP/ScrollTrigger, Lenis, Framer Motion, Lucide
-- Статический экспорт → GitHub Pages
+- Статический экспорт → Cloudflare Workers (см. `CLOUDFLARE.md`);
+  временно дублируется на GitHub Pages (`deploy.yml` — резервное зеркало)
 
 ## Локальный запуск
 
@@ -23,17 +24,18 @@ npm run dev
 
 ## Публикация
 
-Сайт собирается и публикуется автоматически GitHub Actions
-(`.github/workflows/deploy.yml`) при пуше в ветку `main`:
+**Основной прод — Cloudflare Workers** (`CLOUDFLARE.md`): сборка `npm run build`
+(статический экспорт в `out/`), конфиг — `wrangler.jsonc`, деплой через
+GitHub Integration при пуше в `main` или вручную `npm run deploy`.
 
-1. `NEXT_PUBLIC_BASE_PATH=/oktashop` — базовый путь project site на GitHub Pages;
-2. `npm run build` — статический экспорт в `out/`;
-3. деплой артефакта на GitHub Pages.
+**Резервное зеркало — GitHub Actions** (`.github/workflows/deploy.yml`) при пуше
+в ветку `main`: `NEXT_PUBLIC_BASE_PATH=/oktashop` → `npm run build` → деплой на
+GitHub Pages (`https://<логин>.github.io/oktashop/`). Workflow сохранён как
+страховка до отдельного решения о его отключении.
 
-Раз в репозитории: **Settings → Pages → Source: GitHub Actions**.
-
-После первой публикации сайт доступен по адресу
-`https://<логин>.github.io/oktashop/`.
+Разделение деплоев — через env-переменные (`lib/asset.ts`):
+`NEXT_PUBLIC_SITE_URL` задаётся на Cloudflare, `NEXT_PUBLIC_BASE_PATH` — в
+GitHub Actions.
 
 ## Структура
 

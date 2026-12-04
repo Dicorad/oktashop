@@ -40,3 +40,6 @@ OKTASHOP_*
 
 # генерируется при сборке (scripts/llms.js) — ссылки под текущий домен деплоя
 /public/llms.txt
+
+# локальный кэш wrangler (npm run preview / deploy)
+.wrangler/
