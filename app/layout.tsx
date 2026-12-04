@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Roboto_Condensed, Manrope, Oswald, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import { CartProvider } from "@/lib/cart";
@@ -15,32 +15,37 @@ import Footer from "@/components/Footer";
 
 // Шрифты с кириллицей (в прежних Anton/Space Grotesk/Bebas её нет —
 // русские заголовки падали в системный Impact).
+// Файлы лежат локально в public/fonts (лицензии OFL/Apache — самостатический
+// хостинг разрешён): сборка не ходит в сеть к Google Fonts — раньше из-за
+// этого падал next/font/google (TypeError) в Cloudflare Workers Build.
+// Вариативные WOFF2 (subset latin+cyrillic, как у Google Fonts) покрывают
+// прежние веса, фолбэк-метрики next считает из самого файла (без сети).
 // Имена CSS-переменных и Tailwind-классов оставлены прежними,
 // чтобы не переписывать сотни разметок.
-const anton = Roboto_Condensed({
-  subsets: ["latin", "cyrillic"],
-  weight: ["700", "900"], // display-заголовки: Anton был ultra-black
+const anton = localFont({
+  src: "../public/fonts/RobotoCondensed-Variable.woff2",
+  weight: "100 900", // display-заголовки: Anton был ultra-black (используются 700/900)
   variable: "--font-anton",
   display: "swap",
 });
 
-const grotesk = Manrope({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
+const grotesk = localFont({
+  src: "../public/fonts/Manrope-Variable.woff2",
+  weight: "200 800", // текст: использовались 400/500/600/700
   variable: "--font-grotesk",
   display: "swap",
 });
 
-const bebas = Oswald({
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "700"], // узкий капс для микро-лейблов вместо Bebas Neue
+const bebas = localFont({
+  src: "../public/fonts/Oswald-Variable.woff2",
+  weight: "200 700", // узкий капс для микро-лейблов вместо Bebas Neue (500/700)
   variable: "--font-bebas",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "700"],
+const mono = localFont({
+  src: "../public/fonts/JetBrainsMono-Variable.woff2",
+  weight: "100 800", // моно: использовались 400/500/700
   variable: "--font-mono",
   display: "swap",
 });
