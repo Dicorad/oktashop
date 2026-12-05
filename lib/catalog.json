@@ -1,6 +1,25 @@
 {
   "products": [
     {
+      "id": "dicorad",
+      "slug": "dicorad",
+      "name": "DICORAD",
+      "category": "HOODIES",
+      "price": 0,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "images": [
+        1
+      ],
+      "isNew": true,
+      "sku": "DICORAD",
+      "description": "DICORAD was here. NOT MADE TO FIT IN."
+    },
+    {
       "id": "p01",
       "slug": "new-york-199x-hoodie",
       "name": "ХУДИ NEW YORK 199X",
