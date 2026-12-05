@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKTASHOP — аккаунты</title>
+<style>
+  :root{--void:#0a0a0a;--dirty:#f2f0e9;--lime:#b6ff00;--dim:#8a8680;--red:#ff5c5c;--line:rgba(242,240,233,.12)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--void);color:var(--dirty);font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:28px;max-width:1100px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px;gap:16px;flex-wrap:wrap}
+  h1{font-size:17px;letter-spacing:.06em}
+  h1 span{color:var(--lime)}
+  .sub{color:var(--dim);font-size:10.5px;word-break:break-all}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  button{background:var(--lime);color:#0a0a0a;border:0;padding:9px 16px;font:inherit;font-size:11px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer}
+  button.ghost{background:transparent;color:var(--dirty);border:1px solid rgba(242,240,233,.25)}
+  button.danger{background:transparent;color:var(--red);border:1px solid rgba(255,92,92,.4)}
+  button:disabled{opacity:.35;cursor:default}
+  .count{color:var(--lime)}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:12px}
+  th{color:var(--lime);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+  td.id{color:var(--dim);font-size:10px;max-width:230px;word-break:break-all}
+  .err{color:var(--red);margin-top:12px;white-space:pre-wrap}
+  .log{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:220px;overflow:auto}
+  .ok{color:var(--lime)}
+  .bad{color:var(--red)}
+  .pill{display:inline-block;padding:1px 7px;border:1px solid rgba(182,255,0,.4);color:var(--lime);font-size:10px;margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OKTASHOP® <span>/ аккаунты</span></h1>
+    <div class="sub">project oktashop-c36d1 · collection users · управление прямо с сайта</div>
+  </div>
+  <button class="ghost" onclick="location.href='./'">← на сайт</button>
+</header>
+
+<div class="bar">
+  <button id="reload">Загрузить</button>
+  <button class="danger" id="delAll" disabled>Удалить все</button>
+  <button class="ghost" id="restore" disabled>Восстановить 2 удалённых</button>
+  <span class="count" id="count"></span>
+</div>
+
+<table>
+  <thead><tr><th>#</th><th>Имя</th><th>E-mail</th><th>Телефон</th><th>Создан</th><th>Документ (uid)</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="err" id="err"></div>
+<div class="log" id="log"></div>
+
+<script>
+const KEY  = "AIzaSyA71x2VaDsH3xAeSlwjXgvxexMvETFCe78";
+const BASE = "https://firestore.googleapis.com/v1/projects/oktashop-c36d1/databases/(default)/documents";
+const $ = id => document.getElementById(id);
+let STATE = [];
+
+// Snapshots of the two docs deleted earlier (for one-click restore).
+const SNAPSHOTS = [
+  { id:"BZFt7v8xeJTFB8TL5918zgAKa3y2", fields:{ name:{stringValue:"фдш"}, email:{stringValue:"x8.haking@gmail.com"}, phone:{stringValue:"+9925464564654654"}, createdAt:{timestampValue:"2026-11-08T17:00:32.510Z"} } },
+  { id:"T0FzdrkuS8Y853KGg3gEOmuroXG3", fields:{ name:{stringValue:"ali"}, email:{stringValue:"wotsons10@gmail.com"}, phone:{stringValue:"+992872118008"}, createdAt:{timestampValue:"2026-11-08T16:21:20.876Z"} } },
+];
+
+function val(f){ if(!f) return ""; return f.stringValue ?? f.timestampValue ?? f.integerValue ?? JSON.stringify(f); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function log(msg, cls){ const t=new Date().toISOString().slice(11,19); const line=document.createElement("div"); line.className=cls||""; line.textContent=`[${t}] ${msg}`; $("log").prepend(line); }
+
+async function api(path, opts){
+  const r = await fetch(`${BASE}${path}${path.includes("?")?"&":"?"}key=${KEY}`, opts);
+  const text = await r.text();
+  return { status:r.status, text };
+}
+
+async function load(){
+  $("err").textContent = "";
+  $("rows").innerHTML = "";
+  $("count").textContent = "загрузка…";
+  try{
+    const all = [];
+    let token = null;
+    do{
+      const r = await api(`/users?pageSize=300${token?`&pageToken=${encodeURIComponent(token)}`:""}`);
+      if(r.status !== 200) throw new Error(`HTTP ${r.status}: ${r.text.slice(0,200)}`);
+      const j = JSON.parse(r.text);
+      if(j.documents) all.push(...j.documents);
+      token = j.nextPageToken || null;
+    } while(token);
+
+    STATE = all;
+    $("count").textContent = `${all.length} профилей`;
+    $("delAll").disabled = all.length === 0;
+    $("restore").disabled = false;
+
+    if(all.length === 0){
+      $("rows").innerHTML = `<tr><td colspan="7" style="color:#8a8680">пусто — профилей нет</td></tr>`;
+      log(`load → 0 профилей`, "ok");
+      return;
+    }
+
+    all.forEach((doc, i) => {
+      const f = doc.fields || {};
+      const id = doc.name.split("/").pop();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td>${esc(val(f.name))}</td>
+        <td>${esc(val(f.email))}</td>
+        <td>${esc(val(f.phone))}</td>
+        <td>${esc(val(f.createdAt).replace("T"," ").slice(0,19))}</td>
+        <td class="id">${esc(id)}</td>
+        <td><button class="danger" data-id="${esc(id)}" data-name="${esc(val(f.name))}">Удалить</button></td>`;
+      $("rows").appendChild(tr);
+    });
+    $("rows").querySelectorAll("button[data-id]").forEach(b => {
+      b.addEventListener("click", () => delOne(b.dataset.id, b.dataset.name));
+    });
+    log(`load → ${all.length} профилей`, "ok");
+  }catch(e){
+    $("count").textContent = "";
+    $("err").textContent = "Ошибка: " + e.message;
+    log("load FAILED: " + e.message, "bad");
+  }
+}
+
+async function delOne(id, name){
+  if(!confirm(`Удалить профиль «${name}»?\nЭто настоящая запись в базе.`)) return;
+  try{
+    const d = await api(`/users/${encodeURIComponent(id)}`, { method:"DELETE" });
+    log(`DELETE ${name} (${id}) → ${d.status}`, d.status===200?"ok":"bad");
+    const check = await api(`/users/${encodeURIComponent(id)}`);
+    log(`GET после удаления → ${check.status} ${check.status===404?"(исчез)":"(ЕЩЁ ЕСТЬ)"}`, check.status===404?"ok":"bad");
+    await load();
+  }catch(e){ log("delete FAILED: "+e.message, "bad"); }
+}
+
+async function delAll(){
+  if(!confirm("Удалить ВСЕ профили? Записи в базе будут стёрты.")) return;
+  for(const doc of STATE){
+    const id = doc.name.split("/").pop();
+    const name = val(doc.fields?.name);
+    const d = await api(`/users/${encodeURIComponent(id)}`, { method:"DELETE" });
+    log(`DELETE ${name} (${id}) → ${d.status}`, d.status===200?"ok":"bad");
+  }
+  await load();
+}
+
+async function restore(){
+  for(const s of SNAPSHOTS){
+    const d = await api(`/users/${encodeURIComponent(s.id)}`, {
+      method:"PATCH", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ fields:s.fields })
+    });
+    log(`RESTORE ${s.id} → ${d.status}`, d.status===200?"ok":"bad");
+  }
+  await load();
+}
+
+$("reload").addEventListener("click", load);
+$("delAll").addEventListener("click", delAll);
+$("restore").addEventListener("click", restore);
+load();
+</script>
+</body>
+</html>
