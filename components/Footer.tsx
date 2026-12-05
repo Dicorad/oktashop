@@ -83,9 +83,7 @@ export default function Footer() {
               © {new Date().getFullYear()} {s.name} — {s.location}
             </span>
           </p>
-          <p className="font-anton text-lg tracking-wide text-lime md:text-2xl">
-            УВИДИМСЯ НА УЛИЦЕ.
-          </p>
+          <p className="font-anton text-lg tracking-wide text-lime md:text-2xl">DICORAD WAS HERE.</p>
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-concrete">
             {s.slogan}
           </p>
