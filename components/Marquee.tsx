@@ -1,5 +1,5 @@
 export default function Marquee({
-  text = "OKTASHOP® — УЛИЧНАЯ КУЛЬТУРА — НЕ СОЗДАНО ЧТОБЫ ВПИСАТЬСЯ — НЕЗАВИСИМЫЙ СТИЛЬ —",
+  text = "DICORAD - OKTASHOP - NOT MADE TO FIT IN - DICORAD WAS HERE -",
   className = "",
 }: {
   text?: string;
